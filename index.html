@@ -7,6 +7,134 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+    <!-- ========================================== -->
+<!-- ЭКРАН ЗАЩИТЫ С ВСТРОЕННОЙ ЛОГИКОЙ -->
+<!-- ========================================== -->
+<div id="lock-screen" class="lock-overlay">
+    <div class="lock-card">
+        <div class="lock-icon" id="lock-icon">🔒</div>
+
+        <!-- ШАГ 1: ДАТА ПЕРВОЙ ПРОГУЛКИ -->
+        <div id="step-date" class="lock-step">
+            <h2 class="lock-title">Вход только для одной принцессы✨</h2>
+            <p class="lock-subtitle">Чтобы войти, вспомни дату нашей первой прогулки:</p>
+            
+            <input type="text" id="input-date" class="lock-input" placeholder="например: 15.10.2023" autocomplete="off">
+            <div class="lock-error" id="error-date"></div>
+            <button type="button" id="btn-date" class="lock-btn">Далее →</button>
+        </div>
+
+        <!-- ШАГ 2: СЕКРЕТНЫЙ КОД -->
+        <div id="step-code" class="lock-step" style="display: none;">
+            <h2 class="lock-title">Почти у цели! ❄️</h2>
+            <p class="lock-subtitle">Теперь назови свой любимый цвет:</p>
+            
+            <input type="text" id="input-code" class="lock-input" placeholder="например: Красный" autocomplete="off">
+            <div class="lock-error" id="error-code"></div>
+            <button type="button" id="btn-code" class="lock-btn">Открыть подарок 🎁</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ==========================================
+// НАСТРОЙКИ (УКАЖИТЕ СВОИ ДАННЫЕ ЗДЕСЬ):
+// ==========================================
+const MY_DATE = "24.08.2026";   // Ваша дата (поймёт с точками, слэшами, пробелами)
+const MY_CODE = "Сиреневый";      // Ваше секретное слово (не важно, с большой или маленькой буквы)
+
+// Глобальный флаг разблокировки для 3D сцены
+window.isSiteUnlocked = false;
+
+(function() {
+    console.log("Защитный экран успешно запущен!");
+
+    const lockScreen = document.getElementById('lock-screen');
+    const lockIcon = document.getElementById('lock-icon');
+
+    const stepDate = document.getElementById('step-date');
+    const inputDate = document.getElementById('input-date');
+    const btnDate = document.getElementById('btn-date');
+    const errorDate = document.getElementById('error-date');
+
+    const stepCode = document.getElementById('step-code');
+    const inputCode = document.getElementById('input-code');
+    const btnCode = document.getElementById('btn-code');
+    const errorCode = document.getElementById('error-code');
+
+    function shake(inputEl, errorEl, msg) {
+        errorEl.textContent = msg;
+        inputEl.classList.remove('shake');
+        void inputEl.offsetWidth; // перезапуск анимации
+        inputEl.classList.add('shake');
+        inputEl.focus();
+    }
+
+    // Извлекаем только цифры для идеального сравнения даты
+    function getDigits(str) {
+        return (str || '').replace(/[^0-9]/g, '');
+    }
+
+    // 1. ПРОВЕРКА ДАТЫ
+    function verifyDate() {
+        const entered = getDigits(inputDate.value);
+        let expected = getDigits(MY_DATE);
+
+        if (!entered) {
+            shake(inputDate, errorDate, "Введи дату! ❄️");
+            return;
+        }
+
+        // Если введено 6 цифр (например 151023 вместо 15102023), дополняем
+        let normEntered = entered;
+        if (normEntered.length === 6 && expected.length === 8) {
+            normEntered = normEntered.slice(0, 4) + "20" + normEntered.slice(4);
+        }
+
+        if (normEntered === expected) {
+            errorDate.textContent = "";
+            lockIcon.textContent = "❄️";
+            stepDate.style.display = "none";
+            stepCode.style.display = "block";
+            setTimeout(() => inputCode.focus(), 150);
+        } else {
+            shake(inputDate, errorDate, "Неа, вспомни получше! ❄️");
+        }
+    }
+
+    btnDate.onclick = verifyDate;
+    inputDate.onkeydown = function(e) { if (e.key === 'Enter') verifyDate(); };
+
+    // 2. ПРОВЕРКА КОДА
+    function verifyCode() {
+        const entered = (inputCode.value || '').trim().toLowerCase();
+        const expected = MY_CODE.trim().toLowerCase();
+
+        if (!entered) {
+            shake(inputCode, errorCode, "Введи секретное слово 🤫");
+            return;
+        }
+
+        if (entered === expected) {
+            errorCode.textContent = "";
+            lockIcon.textContent = "✨";
+            
+            // Разблокируем сцену
+            window.isSiteUnlocked = true;
+            window.dispatchEvent(new CustomEvent('site-unlocked'));
+
+            // Плавно скрываем шторку
+            lockScreen.classList.add('unlocked');
+            setTimeout(() => { lockScreen.style.display = 'none'; }, 800);
+        } else {
+            shake(inputCode, errorCode, "Неверный секретный пароль 🔒");
+        }
+    }
+
+    btnCode.onclick = verifyCode;
+    inputCode.onkeydown = function(e) { if (e.key === 'Enter') verifyCode(); };
+})();
+</script>
 
     <div id="hint">Крути новогодний городок и нажимай на подарки под ёлкой! 🎁✨</div>
 
